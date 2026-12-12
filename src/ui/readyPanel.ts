@@ -166,7 +166,8 @@ export class ReadyPanel {
     return el(
       'li',
       { className: `card ready-step${done ? ' is-done' : ''}` },
-      el('div', { className: 'ready-badge', text: done ? '✓' : String(number) }),
+      // A small trail marker: the square is turned 45°, the number inside turned back upright.
+      el('div', { className: 'ready-badge' }, el('span', { text: done ? '✓' : String(number) })),
       el('div', { className: 'ready-body' }, el('div', { className: 'card-name', text: title }), ...body),
     );
   }

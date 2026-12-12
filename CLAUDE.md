@@ -117,6 +117,18 @@ This file is the handoff from a planning conversation. Read it fully before writ
 **Sharing (added after Stage 6, at the owner's request):**
 - Recorded hikes are largely for **showing off on social media**. "Share image" (past-hike card, and the "Hike saved" toast) renders a **transparent 1080 px-wide PNG** of the route shape + optional distance/time (`src/share/shareImage.ts`, canvas), white or black with a contrasting soft shadow so it reads on any photo. **Copy image** (async Clipboard API, paste as a sticker) or **Save image** (share sheet). Route fitting shared with list thumbnails (`src/map/fitTrack.ts`).
 
+**UI design: "trail marker" (2026-12-11, chosen by the owner after mockups):**
+- The owner wanted something clean and minimal that doesn't look like every other hiking app. Inspired by the study app Latent, but deliberately **not a copy** of it (no gold-on-black, no serif). The identity comes from hiking itself.
+- **Grey map** (Protomaps grayscale, water and forest faintly tinted; `mapFlavor()` in `src/maps/style.ts`) with **charcoal dashed trails**. A full dark map was tried and was too hard to read.
+- Controls float on the map as **warm charcoal glass** (`.glass`, backdrop blur; kept to a few small elements for GPU/battery). Sheets are dark too.
+- **One accent: trail-blaze orange `#ff6b1f`** (North Shore trail markers). On the map it only means "you" (recorded / past track) or "act now". The imported route stays purple; the blue dot stays blue (universally understood).
+- **Rounded diamonds** (a square turned 45°) are the signature shape: Start / Pause buttons, alert icon, checklist badges.
+- **Barlow / Barlow Semi Condensed** (signage-style, OFL, bundled in `public/fonts` and precached so it works offline).
+- **Safety alerts and toasts are solid, never glass**, so they read in bright sun. Turnaround and off-route alerts are solid orange.
+- Layout: GPS chip top-left, compass top-right, locate bottom-right, and a bottom navigation bar (Maps · Routes · ◆ Start · Hikes · More). The "More" sheet lists everything (incl. the checklist, GPS details, compass). No zoom buttons or scale bar. While recording, the nav bar is replaced by the hike card (stats, turnaround line, **daylight arc** `src/ui/daylightArc.ts`: the sun's path sunrise→sunset, now, and a diamond at the turnaround time; Finish · Pause ◆ · More).
+- Start of a hike shows one combined toast (daylight + keep-screen-on) instead of two.
+- Ideas not built yet: swipe the hike card down to a slim bar; elevation profile per hike in My hikes (needs elevation in the stored preview); app icon as an orange diamond.
+
 **Background recording / native app (discussed 2026-10-19):**
 - The owner sees "you must keep the app open" as a **safety issue**. No web app can get location with the screen locked or in the background (iOS stops it for all websites incl. Home Screen apps; Android browsers too). The only real fix is a **native app via Capacitor** + a background-location plugin (free option: `@capacitor-community/background-geolocation`), with the existing `LocationSource`/`HikeStore`/files interfaces swapped for native ones.
 - Decision for now: **not yet** — stay a web app. Owner is **undecided on Apple's Developer Program ($99 USD/yr)**, needed for TestFlight/App Store; a free Apple ID can run it on their own iPhone (re-install every 7 days). Android: $25 Play fee or sideload.

@@ -1,4 +1,4 @@
-import { layers, namedFlavor } from '@protomaps/basemaps';
+import { type Flavor, layers, namedFlavor } from '@protomaps/basemaps';
 import type {
   ExpressionSpecification,
   FilterSpecification,
@@ -9,20 +9,43 @@ import { TILE_PROTOCOL } from './tileRouter';
 
 const SOURCE = 'protomaps';
 
-/** Hiking-map colours: trails in a strong red-brown, like printed trail maps. */
-const TRAIL_COLOR = '#b23a1e';
-const TRACK_COLOR = '#7a5230';
+/**
+ * Hiking-map colours: trails as dark charcoal dashes, forest roads a softer
+ * brown-grey. Orange is kept for the app itself (your track, buttons, alerts),
+ * so on the map it only ever means "you" or "act now".
+ */
+const TRAIL_COLOR = '#3d342d';
+const TRACK_COLOR = '#8a7d70';
 
 /**
- * Builds the MapLibre style: Protomaps' "light" basemap, plus our own trail
- * layers so footpaths stand out instead of being faint grey lines.
+ * A calm grey basemap (Protomaps "grayscale"), with water and forest given a
+ * faint tint so terrain still reads at a glance. Grey lets the trails, your
+ * track and the floating controls stand out without a busy, colourful map.
+ */
+function mapFlavor(): Flavor {
+  return {
+    ...namedFlavor('grayscale'),
+    background: '#aebfcb',
+    water: '#aebfcb',
+    wood_a: '#bfc8bd',
+    wood_b: '#bfc8bd',
+    park_a: '#c3cbc1',
+    park_b: '#c3cbc1',
+    scrub_a: '#c6ccc2',
+    scrub_b: '#c6ccc2',
+  };
+}
+
+/**
+ * Builds the MapLibre style: a grey basemap, plus our own trail layers so
+ * footpaths stand out instead of being faint lines.
  *
  * Fonts and icons are served from the app itself (public/basemap), so they're
  * cached by the service worker and labels still render offline.
  */
 export function buildMapStyle(maxzoom: number, tileVersion: number): StyleSpecification {
   const assets = new URL(`${import.meta.env.BASE_URL}basemap/`, location.href).href;
-  const flavor = namedFlavor('light');
+  const flavor = mapFlavor();
 
   const all = layers(SOURCE, flavor, { lang: 'en' });
   const labelIds = new Set(layers(SOURCE, flavor, { lang: 'en', labelsOnly: true }).map((l) => l.id));
@@ -124,7 +147,7 @@ function trailNameLayer(): LayerSpecification {
     },
     paint: {
       'text-color': TRAIL_COLOR,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#f2f2f2',
       'text-halo-width': 2,
     },
   };

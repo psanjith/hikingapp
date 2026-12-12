@@ -30,8 +30,8 @@ export default defineConfig({
         scope: BASE,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f4f1ea',
-        theme_color: '#2f6b3a',
+        background_color: '#cfcfcf',
+        theme_color: '#221e1b',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -46,8 +46,8 @@ export default defineConfig({
       },
       workbox: {
         // Precache the whole app shell so it opens with zero connectivity.
-        // .mjs: MapLibre's worker. .pbf/.json: map fonts and icon sprites.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest,pbf,json}'],
+        // .mjs: MapLibre's worker. .pbf/.json: map fonts and icon sprites. .woff2: app fonts.
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,ico,webmanifest,pbf,json,woff2}'],
         // MapLibre makes our main JS bundle large. Raise Workbox's 2 MB
         // per-file cap so the map library is never silently left uncached.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

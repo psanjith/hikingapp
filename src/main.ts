@@ -49,8 +49,9 @@ import { HikeBar } from './ui/hikeBar';
 import { HikeViewer } from './ui/hikeViewer';
 import { HistoryPanel } from './ui/historyPanel';
 import { CompassPanel } from './ui/compassPanel';
-import { COMPASS_ICON, HIKES_ICON, LOCATE_ICON, MAPS_ICON, MapButtonControl, ROUTES_ICON } from './ui/mapButtonControl';
+import { COMPASS_ICON, LOCATE_ICON, MapButtonControl } from './ui/mapButtonControl';
 import { MapsPanel } from './ui/mapsPanel';
+import { MorePanel } from './ui/morePanel';
 import { ReadyPanel } from './ui/readyPanel';
 import { RecordIntro } from './ui/recordIntro';
 import { RouteAlert } from './ui/routeAlert';
@@ -90,8 +91,10 @@ const mapsReady = offlineMaps.init().then(refreshTiles);
 // Map layers are created in drawing order: imported route, then a past hike,
 // then the hike being recorded, then (below) the blue dot on top of everything.
 const routeLayer = new RouteLayer(map);
-const pastHikeLayer = new TrackLayer(map, 'past-hike', '#c2185b'); // Pink: a hike from history.
-const trackLayer = new TrackLayer(map, 'recorded-track', '#00838f'); // Teal: the hike in progress.
+// Both in the accent orange: on the map, orange always means "your hike".
+// They're never shown together (a past hike's card replaces the Start button).
+const pastHikeLayer = new TrackLayer(map, 'past-hike', '#ff6b1f');
+const trackLayer = new TrackLayer(map, 'recorded-track', '#ff6b1f');
 const routeStore = createIndexedDbRouteStore();
 const routes = new Routes(routeStore);
 routes.subscribe(() => routeLayer.show(routes.active));
@@ -122,8 +125,7 @@ const readyPanel = new ReadyPanel(requireElement<HTMLDialogElement>('ready-panel
 const gpsStatus = new GpsStatus(requireElement('gps-chip'), requireElement('gps-banner'));
 const gpsDiagnostics = new GpsDiagnostics();
 
-// Bottom-right buttons. MapLibre stacks bottom controls upwards, so the one
-// added last sits on top: locate (most used) at the bottom, then Maps, Routes, Hikes.
+// The one map button at the bottom: "centre on me", just above the navigation bar.
 const recenter = new MapButtonControl({
   label: 'Centre map on my location',
   icon: LOCATE_ICON,
@@ -135,34 +137,6 @@ const recenter = new MapButtonControl({
   },
 });
 map.addControl(recenter, 'bottom-right');
-map.addControl(
-  new MapButtonControl({
-    label: 'Offline maps',
-    icon: MAPS_ICON,
-    caption: 'Maps',
-    onClick: () => mapsPanel.open(),
-  }),
-  'bottom-right',
-);
-map.addControl(
-  new MapButtonControl({
-    label: 'Trail routes (GPX)',
-    icon: ROUTES_ICON,
-    caption: 'Routes',
-    onClick: () => routesPanel.open(),
-  }),
-  'bottom-right',
-);
-map.addControl(
-  new MapButtonControl({
-    label: 'My hikes',
-    icon: HIKES_ICON,
-    caption: 'Hikes',
-    // Declared further down; only called on tap, long after startup.
-    onClick: () => historyPanel.open(),
-  }),
-  'bottom-right',
-);
 recenter.setActive(follow.isFollowing);
 follow.onChange((following) => recenter.setActive(following));
 
@@ -263,6 +237,8 @@ const hikeBar = new HikeBar(requireElement('hike-dock'), recorder, {
     recordIntro.beforeStarting(() => void startHike());
   },
   finish: () => void finishHike(),
+  // Declared further down; only called on tap, long after startup.
+  more: () => morePanel.open(),
 });
 
 const drawTrack = () => trackLayer.show(recorder.displayTrack(location.lastFix));
@@ -302,12 +278,14 @@ async function startHike(): Promise<void> {
   const screenStaysOn = await recordingWakeLock.acquire();
   const fix = location.lastFix;
   const sunset = fix && sunsetTime(new Date(), fix.lat, fix.lon);
-  if (sunset) showToast(describeDaylightAtStart(Date.now(), sunset), { durationMs: 10_000 });
+  // One message rather than a stack of them: daylight first, then the screen.
+  const daylight = sunset ? `${describeDaylightAtStart(Date.now(), sunset)} ` : '';
   showToast(
-    screenStaysOn
-      ? 'Recording. The screen will stay on. Keep this app open: phones stop GPS when the screen locks.'
-      : 'Recording. Your screen may lock by itself, which stops GPS. Set Auto-Lock to Never (Settings → Display & Brightness) while you hike.',
-    { durationMs: 10_000 },
+    daylight +
+      (screenStaysOn
+        ? 'The screen will stay on. Keep this app open: phones stop GPS when the screen locks.'
+        : 'Your screen may lock by itself, which stops GPS. Set Auto-Lock to Never (Settings → Display & Brightness) while you hike.'),
+    { durationMs: 12_000 },
   );
 }
 
@@ -437,22 +415,11 @@ document.addEventListener('visibilitychange', () => {
 
 // --- First launch and reminders --------------------------------------------------------
 
-map.addControl(
-  new MapButtonControl({
-    label: 'Get ready to hike (help)',
-    icon: '?',
-    className: 'map-btn-small',
-    onClick: () => readyPanel.open(),
-  }),
-  'top-right',
-);
-
 const compassPanel = new CompassPanel(requireElement<HTMLDialogElement>('compass-panel'), compass, location);
 map.addControl(
   new MapButtonControl({
     label: 'Compass',
     icon: COMPASS_ICON,
-    className: 'map-btn-small',
     onClick() {
       compass.askFromTap();
       compassPanel.open();
@@ -460,6 +427,28 @@ map.addControl(
   }),
   'top-right',
 );
+
+// --- Navigation -----------------------------------------------------------------------
+
+const morePanel = new MorePanel(requireElement<HTMLDialogElement>('more-panel'), (target) => {
+  if (target === 'maps') mapsPanel.open();
+  else if (target === 'routes') routesPanel.open();
+  else if (target === 'hikes') historyPanel.open();
+  else if (target === 'gps') gpsDetails.open();
+  else if (target === 'ready') readyPanel.open();
+  else {
+    // This tap still counts as one for iOS's compass permission.
+    compass.askFromTap();
+    compassPanel.open();
+  }
+});
+const dock = requireElement('hike-dock');
+const onTap = (selector: string, action: () => void) =>
+  dock.querySelector(selector)!.addEventListener('click', action);
+onTap('.nav-maps', () => mapsPanel.open());
+onTap('.nav-routes', () => routesPanel.open());
+onTap('.nav-hikes', () => historyPanel.open());
+onTap('.nav-more', () => morePanel.open());
 
 // Installed (Home Screen) apps can ask for persistent storage without a prompt.
 if (isInstalled()) void requestPersistentStorage();

@@ -57,13 +57,22 @@ export class HistoryPanel {
 
   private render(): void {
     const { count, distanceMeters, activeMs } = this.history.totals;
-    this.totals.textContent =
-      count === 0
-        ? 'No hikes yet. Tap “Start hike” on the map to record your first one.'
-        : `${count} ${count === 1 ? 'hike' : 'hikes'} · ${formatDistance(distanceMeters)} · ${formatDuration(activeMs)} hiking`;
+    this.totals.replaceChildren(
+      ...(count === 0
+        ? []
+        : [
+            total(String(count), '', count === 1 ? 'Hike' : 'Hikes'),
+            total((distanceMeters / 1000).toFixed(1), 'km', 'Walked'),
+            total(formatHours(activeMs), 'h', 'Hiking'),
+          ]),
+    );
 
     this.renderBackup(count);
-    this.list.replaceChildren(...this.history.all.map((hike) => this.renderRow(hike)));
+    this.list.replaceChildren(
+      ...(count === 0
+        ? [el('li', { className: 'card-empty', text: 'No hikes yet. Tap the orange diamond on the map to record your first one.' })]
+        : this.history.all.map((hike) => this.renderRow(hike))),
+    );
   }
 
   private renderBackup(count: number): void {
@@ -156,4 +165,17 @@ export function hikeSummary(hike: Hike): string {
   return [formatHikeDate(hike.startedAt), formatDistance(hike.distanceMeters), formatDuration(hike.activeMs), formatClimb(hike.climbMeters)]
     .filter(Boolean)
     .join(' · ');
+}
+
+/** One of the totals tiles at the top: a big number, its unit, and a label. */
+function total(value: string, unit: string, label: string): HTMLElement {
+  const number = el('div', { className: 'total-value', text: value });
+  if (unit) number.append(el('small', { text: unit }));
+  return el('div', { className: 'total' }, number, el('div', { className: 'total-label', text: label }));
+}
+
+/** Hours with one decimal ("12.5"); whole hours past 100. */
+function formatHours(ms: number): string {
+  const hours = ms / 3_600_000;
+  return hours >= 100 ? String(Math.round(hours)) : hours.toFixed(1);
 }

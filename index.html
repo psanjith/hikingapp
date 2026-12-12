@@ -9,7 +9,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <meta name="description" content="Free, beginner-friendly hiking maps that work with no signal." />
-    <meta name="theme-color" content="#2f6b3a" />
+    <meta name="theme-color" content="#221e1b" />
 
     <!-- iOS: run full screen when launched from the home screen. -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -28,28 +28,34 @@
     <div class="top-overlay">
       <div class="chips">
         <!-- Tap for "GPS details". -->
-        <button id="gps-chip" class="chip chip-button" type="button" aria-live="polite"></button>
-        <span id="offline-chip" class="chip" data-tone="off" hidden>Offline · GPS still works</span>
+        <button id="gps-chip" class="chip chip-button glass" type="button" aria-live="polite"></button>
+        <span id="offline-chip" class="chip glass" data-tone="off" hidden>Offline · GPS still works</span>
       </div>
       <p id="gps-banner" class="banner" role="alert" hidden></p>
-      <div id="daylight-banner" class="banner daylight-banner" role="alert" hidden>
-        <p class="daylight-banner-text"></p>
-        <div class="banner-actions">
-          <button class="btn btn-secondary daylight-dismiss" type="button">OK</button>
+      <div id="daylight-banner" class="banner alert-banner" role="alert" hidden>
+        <span class="alert-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>
+        <div class="alert-body">
+          <p class="daylight-banner-text"></p>
+          <div class="banner-actions">
+            <button class="btn btn-secondary daylight-dismiss" type="button">OK</button>
+          </div>
         </div>
       </div>
-      <div id="route-banner" class="banner route-banner" role="alert" hidden>
-        <p class="route-banner-text"></p>
-        <div class="banner-actions">
-          <button class="btn btn-primary route-show" type="button">Show me</button>
-          <button class="btn btn-secondary route-dismiss" type="button">OK</button>
+      <div id="route-banner" class="banner alert-banner route-banner" role="alert" hidden>
+        <span class="alert-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg></span>
+        <div class="alert-body">
+          <p class="route-banner-text"></p>
+          <div class="banner-actions">
+            <button class="btn btn-primary route-show" type="button">Show me</button>
+            <button class="btn btn-secondary route-dismiss" type="button">OK</button>
+          </div>
         </div>
       </div>
     </div>
 
     <div id="hike-dock" class="hike-dock">
       <!-- A past hike opened from "My hikes". -->
-      <section class="hike-view" aria-label="Past hike" hidden>
+      <section class="hike-view glass" aria-label="Past hike" hidden>
         <header class="hike-view-header">
           <div>
             <div class="card-name view-name"></div>
@@ -64,41 +70,99 @@
           <button class="btn btn-secondary view-delete" type="button">Delete</button>
         </div>
       </section>
-      <button class="start-hike" type="button">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <path d="M7 4.5v15l12-7.5-12-7.5Z" fill="currentColor" />
-        </svg>
-        Start hike
-      </button>
-      <section class="hike-bar" aria-label="Hike in progress" hidden>
-        <div class="hike-stats">
-          <div class="stat">
-            <span class="stat-value hike-distance">0.00</span>
-            <span class="stat-label">km</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value hike-time">0:00</span>
-            <span class="stat-label">time</span>
-          </div>
-          <div class="stat hike-climb-stat" hidden>
-            <span class="stat-value hike-climb"></span>
-            <span class="stat-label">climb</span>
-          </div>
-        </div>
-        <p class="hike-daylight" hidden></p>
-        <div class="hike-status-row">
-          <p class="hike-status" role="status"></p>
+
+      <!-- Main navigation. The orange diamond (a trail marker) starts a hike. -->
+      <nav class="nav-dock glass" aria-label="Main">
+        <button class="nav-btn nav-maps" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/></svg>
+          Maps
+        </button>
+        <button class="nav-btn nav-routes" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg>
+          Routes
+        </button>
+        <button class="marker-btn start-hike" type="button" aria-label="Start hike">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4l10-6.2-10-6.2Z" fill="currentColor"/></svg>
+        </button>
+        <button class="nav-btn nav-hikes" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          Hikes
+        </button>
+        <button class="nav-btn nav-more" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+          More
+        </button>
+      </nav>
+
+      <section class="hike-bar glass" aria-label="Hike in progress" hidden>
+        <div class="hike-head">
+          <span class="hike-state"></span>
+          <span class="hike-status" role="status"></span>
           <!-- Only on phones that report battery (not iPhone). -->
           <span class="hike-battery-stat" hidden>
             <span class="hike-battery"></span> <span class="hike-battery-label">battery</span>
           </span>
         </div>
+        <div class="hike-stats">
+          <div class="stat">
+            <span class="stat-value"><span class="hike-distance">0.00</span><small>km</small></span>
+            <span class="stat-label">Distance</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value hike-time">0:00</span>
+            <span class="stat-label">Time</span>
+          </div>
+          <div class="stat hike-climb-stat" hidden>
+            <span class="stat-value"><span class="hike-climb"></span><small>m</small></span>
+            <span class="stat-label">Climbed</span>
+          </div>
+        </div>
+        <div class="hike-daylight" hidden>
+          <p class="hike-daylight-text"></p>
+          <svg class="daylight-arc" aria-hidden="true"></svg>
+        </div>
         <div class="hike-actions">
-          <button class="btn btn-secondary hike-pause" type="button">Pause</button>
-          <button class="btn btn-secondary hike-finish" type="button">Finish</button>
+          <button class="round-btn hike-finish" type="button">
+            <span class="round-icon finish-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></svg></span>
+            Finish
+          </button>
+          <button class="marker-btn marker-lg hike-pause" type="button" aria-label="Pause"></button>
+          <button class="round-btn hike-more" type="button">
+            <span class="round-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span>
+            More
+          </button>
         </div>
       </section>
     </div>
+
+    <dialog id="more-panel" class="sheet" aria-labelledby="more-panel-title">
+      <div class="sheet-body">
+        <header class="sheet-header">
+          <h2 id="more-panel-title">More</h2>
+          <button class="panel-close" type="button" aria-label="Close">×</button>
+        </header>
+        <ul class="card-list menu-list">
+          <li><button class="card menu-item" type="button" data-open="maps">
+            <span class="card-name">Offline maps</span><span class="card-meta">Download the area you'll hike, for no signal</span>
+          </button></li>
+          <li><button class="card menu-item" type="button" data-open="routes">
+            <span class="card-name">Trail routes</span><span class="card-meta">Import a GPX file of the trail you plan to hike</span>
+          </button></li>
+          <li><button class="card menu-item" type="button" data-open="hikes">
+            <span class="card-name">My hikes</span><span class="card-meta">Your saved hikes, backup and restore</span>
+          </button></li>
+          <li><button class="card menu-item" type="button" data-open="compass">
+            <span class="card-name">Compass and my coordinates</span><span class="card-meta">For finding your way, or telling 911 where you are</span>
+          </button></li>
+          <li><button class="card menu-item" type="button" data-open="gps">
+            <span class="card-name">GPS details</span><span class="card-meta">What your phone's GPS has been doing</span>
+          </button></li>
+          <li><button class="card menu-item" type="button" data-open="ready">
+            <span class="card-name">Get ready to hike</span><span class="card-meta">Set-up checklist and safety tips</span>
+          </button></li>
+        </ul>
+      </div>
+    </dialog>
 
     <dialog id="maps-panel" class="sheet" aria-labelledby="maps-panel-title">
       <div class="sheet-body">
@@ -148,7 +212,7 @@
           <h2 id="history-panel-title">My hikes</h2>
           <button class="panel-close" type="button" aria-label="Close">×</button>
         </header>
-        <p class="sheet-intro history-totals"></p>
+        <div class="history-totals"></div>
         <div class="backup-card"></div>
         <input id="restore-file" class="restore-file" type="file" hidden />
         <ul class="card-list"></ul>

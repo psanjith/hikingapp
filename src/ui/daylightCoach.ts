@@ -3,16 +3,18 @@ import type { Recorder } from '../recording/recorder';
 import type { Routes } from '../routes/routes';
 import type { SavedRoute } from '../routes/types';
 import type { PathPoint } from '../safety/hikingTime';
-import { sunsetTime } from '../safety/sun';
+import { sunriseTime, sunsetTime } from '../safety/sun';
 import { planTurnaround } from '../safety/turnaround';
 import { describeTurnaround, TurnaroundAlerts, type TurnaroundMessage } from '../safety/turnaroundText';
+import type { DaylightArcData } from './daylightArc';
 
 /** Recalculate at most this often on GPS readings, and at least this often while standing still. */
 const MIN_INTERVAL_MS = 5_000;
 const TICK_MS = 15_000;
 
 interface DaylightDisplay {
-  setDaylight(message: TurnaroundMessage | null): void;
+  /** The turnaround line, and the day drawn as the sun's path (null to leave either out). */
+  setDaylight(message: TurnaroundMessage | null, arc?: DaylightArcData | null): void;
 }
 
 /**
@@ -74,7 +76,9 @@ export class DaylightCoach {
       hikedMs: this.recorder.elapsedMs(),
       route: routePath(this.routes.active),
     });
-    this.display.setDaylight(describeTurnaround(plan, now));
+    const sunrise = sunriseTime(new Date(now), fix.lat, fix.lon);
+    const arc = sunrise === null ? null : { sunrise, sunset, now, marker: plan.turnAroundBy };
+    this.display.setDaylight(describeTurnaround(plan, now), arc);
 
     const alert = this.alerts.check(plan, now);
     if (alert) {

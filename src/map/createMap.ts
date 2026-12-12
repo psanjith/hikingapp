@@ -34,9 +34,9 @@ export function createMap(container: HTMLElement, view: MapView): maplibregl.Map
   map.touchZoomRotate.disableRotation();
   map.keyboard.disableRotation();
 
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  // No zoom buttons or scale bar: pinch to zoom is what people do on a phone,
+  // and every extra control covers some of the map.
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
-  map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 
   return map;
 }
