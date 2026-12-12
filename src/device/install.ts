@@ -1,3 +1,5 @@
+import { isNativeApp } from './platform';
+
 /**
  * Whether the app is running from the Home Screen (installed) rather than in
  * a browser tab. Installed matters on iPhone: Safari may delete data for
@@ -5,6 +7,7 @@
  */
 export function isInstalled(): boolean {
   return (
+    isNativeApp ||
     window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );

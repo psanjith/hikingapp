@@ -1,7 +1,2 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#2f6b3a"/>
-  <path d="M56 400 L196 176 L262 280 L318 204 L456 400 Z" fill="#f4f1ea"/>
-  <path d="M196 176 L234 236 L214 228 L196 246 L178 228 L160 234 Z" fill="#2f6b3a" opacity="0.25"/>
-  <circle cx="372" cy="132" r="40" fill="#f2b632"/>
-  <path d="M120 400 C 180 360, 220 380, 260 340 S 340 300, 392 400" fill="none" stroke="#2f6b3a" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 30"/>
-</svg>
+<!-- App icon: a doodled mountain and an orange trail marker. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#f3ead8"/><path d="M250 690 Q300 640 345 560 Q380 498 418 430 Q430 412 442 432 Q480 500 505 548 Q520 572 536 550 Q565 505 598 452 Q610 436 622 454 Q690 560 778 688" fill="none" stroke="#24201d" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M719 250 L766 302 L714 350 L668 297Z" fill="#ff6b1f" stroke="#ff6b1f" stroke-width="22" stroke-linejoin="round"/></svg>

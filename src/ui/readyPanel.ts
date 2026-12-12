@@ -1,5 +1,6 @@
 import { Compass } from '../device/compass';
 import { isInstalled, isIos, type InstallPrompt } from '../device/install';
+import { isNativeApp, locationSettingsHelp } from '../device/platform';
 import type { OfflineMaps } from '../maps/offlineMaps';
 import { button, el } from './dom';
 
@@ -96,10 +97,14 @@ export class ReadyPanel {
 
   private render(): void {
     const regions = this.maps.downloadedRegionNames;
+    // Numbered as they're added, since some steps only apply on some phones.
+    let number = 0;
+    const next = () => ++number;
     const steps = [
-      this.step(1, 'Add the app to your Home Screen', isInstalled(), ...this.installHelp()),
+      // The native app is already installed.
+      isNativeApp ? null : this.step(next(), 'Add the app to your Home Screen', isInstalled(), ...this.installHelp()),
       this.step(
-        2,
+        next(),
         'Download a map of where you’ll hike',
         regions.length > 0,
         regions.length > 0
@@ -108,13 +113,15 @@ export class ReadyPanel {
         regions.length > 0 ? null : button('Choose a map', () => this.go(this.actions.openMaps)),
       ),
       this.step(
-        3,
+        next(),
         'Allow location',
         this.location === 'on',
         el('p', {
           text:
             this.location === 'off'
-              ? 'Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”, then reopen the app.'
+              ? locationSettingsHelp
+                ? `Location is blocked. ${locationSettingsHelp}`
+                : 'Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → “While Using the App”, then reopen the app.'
               : this.location === 'on'
                 ? 'GPS works with no cell signal.'
                 : 'When your phone asks, tap Allow. GPS works with no cell signal.',
@@ -123,7 +130,7 @@ export class ReadyPanel {
       // Only iPhones need this: Android shares the compass without asking.
       Compass.needsPermission
         ? this.step(
-            4,
+            next(),
             'Show which way you’re facing',
             this.compass.isWorking,
             el('p', {
@@ -135,7 +142,7 @@ export class ReadyPanel {
           )
         : null,
       this.step(
-        Compass.needsPermission ? 5 : 4,
+        next(),
         'Optional: add the trail you plan to hike',
         false,
         el('p', { text: 'Import a GPX file and the app will warn you if you wander off it.' }),

@@ -1,3 +1,4 @@
+import { locationSettingsHelp } from '../device/platform';
 import { GPS_FAIR_ACCURACY_M, GPS_GOOD_ACCURACY_M } from '../config';
 import type { LocationErrorKind, LocationFix } from '../location/types';
 
@@ -7,8 +8,9 @@ type Tone = 'good' | 'fair' | 'poor' | 'off';
 const ERROR_HELP: Record<LocationErrorKind, { chip: string; detail: string }> = {
   'permission-denied': {
     chip: 'Location off',
-    detail:
-      'This app needs your location to show where you are. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → "While Using the App". Then reopen this app.',
+    detail: locationSettingsHelp
+      ? `This app needs your location to show where you are. ${locationSettingsHelp}`
+      : 'This app needs your location to show where you are. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → "While Using the App". Then reopen this app.',
   },
   unavailable: {
     chip: 'No GPS',

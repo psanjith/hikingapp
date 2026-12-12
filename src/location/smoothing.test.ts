@@ -6,14 +6,14 @@ import { PositionSmoother } from './smoothing';
 const ORIGIN = { lat: 49.37, lon: -123.08 };
 
 /** A reading `north` and `east` metres from the origin. */
-function reading(north: number, east: number, seconds: number, accuracy: number): LocationFix {
+function reading(north: number, east: number, seconds: number, accuracy: number, speed: number | null = null, heading: number | null = null): LocationFix {
   return {
     lat: ORIGIN.lat + north / 111_195,
     lon: ORIGIN.lon + east / (111_195 * Math.cos((ORIGIN.lat * Math.PI) / 180)),
     accuracy,
     altitude: null,
-    heading: null,
-    speed: null,
+    heading,
+    speed,
     timestamp: seconds * 1000,
   };
 }
@@ -90,5 +90,60 @@ describe('PositionSmoother', () => {
     const smoother = new PositionSmoother();
     smoother.update(reading(0, 0, 0, 5));
     expect(metresFrom(smoother.update(reading(2000, 0, 600, 30)), 2000, 0)).toBeLessThan(0.01);
+  });
+
+  // The first version modelled the hiker as standing still and trailed 4–13 m
+  // behind a walker with ±10–30 m GPS, even when every reading was exactly right.
+  it('does not trail behind a walker, even when the GPS says it is vague', () => {
+    for (const accuracy of [10, 20, 30]) {
+      const smoother = new PositionSmoother();
+      let last = smoother.update(reading(0, 0, 0, accuracy));
+      for (let s = 1; s <= 120; s++) last = smoother.update(reading(s * 1.4, 0, s, accuracy));
+      expect(metresFrom(last, 120 * 1.4, 0)).toBeLessThan(1.5);
+    }
+  });
+
+  it('follows a walk around a block closely with noisy GPS (no cut corners)', () => {
+    // 40 m square at 1.4 m/s, readings off by up to ±12 m.
+    const where = (t: number): [number, number] => {
+      const d = 1.4 * t, side = 40, r = d % side;
+      return ([[0, r], [r, side], [side, side - r], [side - r, 0]] as [number, number][])[Math.floor(d / side) % 4];
+    };
+    const smoother = new PositionSmoother();
+    let rawError = 0;
+    let smoothError = 0;
+    for (let t = 0; t <= 240; t++) {
+      const [north, east] = where(t);
+      const raw = reading(north + noise(t) * 12, east + noise(t + 500) * 12, t, 10);
+      const smoothed = smoother.update(raw);
+      if (t > 20) {
+        rawError += metresFrom(raw, north, east);
+        smoothError += metresFrom(smoothed, north, east);
+      }
+    }
+    expect(smoothError).toBeLessThan(rawError * 0.75); // Closer to the true path than the raw readings.
+  });
+
+  it('uses the phone’s speed and direction to keep up when positions are vague', () => {
+    const smoother = new PositionSmoother();
+    let last = smoother.update(reading(0, 0, 0, 30, 1.4, 90));
+    // Walking east at 1.4 m/s, positions noisy by ±25 m, Doppler speed/heading accurate.
+    for (let s = 1; s <= 90; s++) last = smoother.update(reading(noise(s) * 25, s * 1.4 + noise(s + 50) * 25, s, 30, 1.4, 90));
+    expect(metresFrom(last, 0, 90 * 1.4)).toBeLessThan(8);
+  });
+
+  it('settles when the phone reports standing still', () => {
+    const smoother = new PositionSmoother();
+    let rawSpread = 0;
+    let smoothSpread = 0;
+    for (let s = 0; s < 60; s++) {
+      const raw = reading(noise(s) * 15, noise(s + 100) * 15, s, 15, 0, null);
+      const smoothed = smoother.update(raw);
+      if (s >= 10) {
+        rawSpread = Math.max(rawSpread, metresFrom(raw, 0, 0));
+        smoothSpread = Math.max(smoothSpread, metresFrom(smoothed, 0, 0));
+      }
+    }
+    expect(smoothSpread).toBeLessThan(rawSpread / 3);
   });
 });

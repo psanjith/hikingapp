@@ -10,3 +10,6 @@ dev-dist/
 public/dev-maps/
 dist-maps/
 .env.local
+
+# Native app build output
+dist-native

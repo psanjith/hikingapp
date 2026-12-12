@@ -6,8 +6,11 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 // URL needs the /hikingapp/ prefix. Using it in dev too keeps paths identical.
 const BASE = '/hikingapp/';
 
-export default defineConfig({
-  base: BASE,
+// `vite build --mode native` builds the copy that goes inside the Android/iOS
+// app (see capacitor.config.ts): served from the app's root, with no service
+// worker, since the files already live on the phone.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'native' ? '/' : BASE,
   build: {
     // MapLibre alone is ~1 MB. That's fine here: the service worker caches it
     // once at install, and after that it loads from the phone, not the network.
@@ -18,6 +21,7 @@ export default defineConfig({
     // self-signed certificate. This is what lets you test on an iPhone over Wi-Fi.
     basicSsl(),
     VitePWA({
+      disable: mode === 'native',
       // 'prompt' rather than 'autoUpdate': we never want the app to reload
       // itself mid-hike. The user gets a "tap to update" banner instead.
       registerType: 'prompt',
@@ -63,4 +67,4 @@ export default defineConfig({
   test: {
     environment: 'node',
   },
-});
+}));

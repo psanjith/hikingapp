@@ -10,37 +10,37 @@
 
 @font-face {
   font-family: 'Barlow';
-  src: url('/hikingapp/fonts/Barlow-400.woff2') format('woff2');
+  src: url('/fonts/Barlow-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Barlow';
-  src: url('/hikingapp/fonts/Barlow-500.woff2') format('woff2');
+  src: url('/fonts/Barlow-500.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: 'Barlow';
-  src: url('/hikingapp/fonts/Barlow-600.woff2') format('woff2');
+  src: url('/fonts/Barlow-600.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: 'Barlow';
-  src: url('/hikingapp/fonts/Barlow-700.woff2') format('woff2');
+  src: url('/fonts/Barlow-700.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Barlow Semi Condensed';
-  src: url('/hikingapp/fonts/BarlowSemiCondensed-600.woff2') format('woff2');
+  src: url('/fonts/BarlowSemiCondensed-600.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: 'Barlow Semi Condensed';
-  src: url('/hikingapp/fonts/BarlowSemiCondensed-700.woff2') format('woff2');
+  src: url('/fonts/BarlowSemiCondensed-700.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -75,6 +75,12 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Text that only applies to the web app, or only to the native app (see main.ts). */
+html.native .web-only,
+html:not(.native) .native-only {
+  display: none;
 }
 
 /* Make the hidden attribute win over any display: flex/grid set below. */
@@ -126,9 +132,7 @@ button {
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
   border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    0 10px 28px rgb(0 0 0 / 0.25);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.22);
   color: var(--ink);
 }
 
@@ -147,9 +151,8 @@ button {
   color: #fff;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 8px 20px rgb(255 107 31 / 0.42),
-    inset 0 1px 1px rgb(255 255 255 / 0.45);
+  /* Flat colour and a plain shadow: coloured glows read as "AI-generated". */
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
   transition: transform 0.12s ease;
 }
 
@@ -361,9 +364,7 @@ button {
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
   border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.09),
-    0 10px 28px rgb(0 0 0 / 0.25);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.22);
   color: var(--ink);
 }
 
@@ -478,10 +479,8 @@ button {
 
 .hike-state {
   font-family: var(--sign);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
   color: var(--blaze);
 }
 
@@ -903,7 +902,6 @@ label.btn {
   border: none;
   background: var(--blaze);
   color: #fff;
-  box-shadow: 0 6px 16px rgb(255 107 31 / 0.3);
 }
 
 .btn-secondary {

@@ -1,4 +1,5 @@
 import type { BatteryStatus } from '../device/battery';
+import { isNativeApp } from '../device/platform';
 import type { Recorder } from '../recording/recorder';
 import { elevationChange } from '../safety/hikingTime';
 import type { TurnaroundMessage } from '../safety/turnaroundText';
@@ -130,7 +131,9 @@ export class HikeBar {
       ? 'Map and location still work'
       : this.recorder.waitingForGps
         ? 'Waiting for a good GPS signal…'
-        : 'Keep this app open';
+        : isNativeApp
+          ? 'You can lock your phone'
+          : 'Keep this app open';
   }
 
   /** Climb so far, worked out when a point is saved (not every second). Hidden if the phone gives no altitude. */

@@ -13,11 +13,14 @@ import {
 import { watchBattery } from './device/battery';
 import { Compass } from './device/compass';
 import { InstallPrompt, isInstalled, requestPersistentStorage } from './device/install';
+import { requestNotificationPermission } from './device/notifications';
 import { ScreenWakeLock } from './device/wakeLock';
 import { HikeHistory } from './history/hikeHistory';
+import { isNativeApp } from './device/platform';
 import { createBrowserLocationSource } from './location/browserLocationSource';
 import { FixWatchdog } from './location/fixWatchdog';
 import { GpsDiagnostics } from './location/gpsDiagnostics';
+import { createNativeLocationSource } from './location/nativeLocationSource';
 import { smoothLocationSource } from './location/smoothing';
 import type { LocationFix } from './location/types';
 import { createMap } from './map/createMap';
@@ -59,6 +62,9 @@ import { RoutesPanel } from './ui/routesPanel';
 import { SharePanel } from './ui/sharePanel';
 import { registerServiceWorker } from './ui/serviceWorker';
 import { showToast } from './ui/toast';
+
+// Lets the CSS show text that only applies to the web or the native app.
+document.documentElement.classList.toggle('native', isNativeApp);
 
 function requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -103,7 +109,10 @@ void routes.init();
 // --- Live location -----------------------------------------------------------
 
 // Smoothed, so a single bad reading doesn't throw the dot (or the recorded line) around.
-const location = smoothLocationSource(createBrowserLocationSource());
+// In the native app, GPS comes from a plugin that keeps working with the screen
+// locked; in a browser, from the Geolocation API. Nothing else needs to know which.
+const nativeLocation = isNativeApp ? createNativeLocationSource() : null;
+const location = smoothLocationSource(nativeLocation ?? createBrowserLocationSource());
 const userLocation = new UserLocationLayer(map);
 const follow = new FollowUser(map);
 const compass = new Compass();
@@ -234,7 +243,9 @@ const hikeBar = new HikeBar(requireElement('hike-dock'), recorder, {
   start() {
     // Asked here, during the tap: once the intro dialog is up, it would be too late (iOS rule).
     compass.askFromTap();
-    recordIntro.beforeStarting(() => void startHike());
+    // The "keep this app open" intro only applies to the web app.
+    if (isNativeApp) void startHike();
+    else recordIntro.beforeStarting(() => void startHike());
   },
   finish: () => void finishHike(),
   // Declared further down; only called on tap, long after startup.
@@ -249,13 +260,17 @@ new DaylightCoach(recorder, routes, location, hikeBar, requireElement('daylight-
 // Every GPS reading, not just saved points, so the line keeps up with the blue dot.
 location.subscribe({ onFix: drawTrack });
 
-// Keep the screen on only while actually recording: browsers stop GPS when the
-// screen locks. While paused, the phone may sleep and save battery.
+// Web app: keep the screen on only while actually recording, because browsers
+// stop GPS when the screen locks. Native app: no need; instead, GPS keeps going
+// in the background while recording. Either way, while paused the phone may
+// sleep and save battery.
 let lastRecorderState = recorder.state;
 recorder.subscribe(() => {
   if (recorder.state === lastRecorderState) return;
   lastRecorderState = recorder.state;
-  if (recorder.state === 'recording') void recordingWakeLock.acquire();
+  const recording = recorder.state === 'recording';
+  if (nativeLocation) nativeLocation.setBackground(recording);
+  else if (recording) void recordingWakeLock.acquire();
   else void recordingWakeLock.release();
 });
 
@@ -275,11 +290,18 @@ async function startHike(): Promise<void> {
   follow.recenter(location.lastFix);
   // A hike in progress is exactly what we don't want the browser to clear.
   void requestPersistentStorage();
-  const screenStaysOn = await recordingWakeLock.acquire();
   const fix = location.lastFix;
   const sunset = fix && sunsetTime(new Date(), fix.lat, fix.lon);
   // One message rather than a stack of them: daylight first, then the screen.
   const daylight = sunset ? `${describeDaylightAtStart(Date.now(), sunset)} ` : '';
+  if (isNativeApp) {
+    // Android 13+ asks before showing the "Recording your hike" notification.
+    // Recording works either way; the notification just makes it visible.
+    void requestNotificationPermission();
+    showToast(`${daylight}You can lock your phone: your hike keeps recording.`, { durationMs: 10_000 });
+    return;
+  }
+  const screenStaysOn = await recordingWakeLock.acquire();
   showToast(
     daylight +
       (screenStaysOn
@@ -392,7 +414,8 @@ let hiddenWhileRecordingAt: number | null = null;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     gpsDiagnostics.backgrounded += 1;
-    hiddenWhileRecordingAt = recorder.state === 'recording' ? Date.now() : null;
+    // The native app keeps recording in the background, so there's no gap to explain.
+    hiddenWhileRecordingAt = recorder.state === 'recording' && !isNativeApp ? Date.now() : null;
     return;
   }
   if (hiddenWhileRecordingAt === null) return;
@@ -474,4 +497,5 @@ void mapsReady.then(() => {
 // --- App shell -------------------------------------------------------------------
 
 watchConnectivity(requireElement('offline-chip'));
-registerServiceWorker();
+// The native app ships its files inside the app, so it needs no service worker.
+if (!isNativeApp) registerServiceWorker();

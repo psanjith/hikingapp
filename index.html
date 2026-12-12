@@ -17,9 +17,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Hike" />
 
-    <link rel="icon" href="/hikingapp/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/hikingapp/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/hikingapp/apple-touch-icon-180x180.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>Hiking App</title>
   </head>
   <body>
@@ -231,9 +231,11 @@
         </p>
         <ol class="card-list ready-steps"></ol>
         <div class="safety-note">
-          <strong>A phone is a helper, not a plan.</strong> This app only records and tracks you
-          while it's open on screen, so don't lock your phone or switch apps for long while
-          recording. Tell someone where you're going and when you'll be back. Bring water, warm layers, a headlamp and a power bank. Turn back if the
+          <strong>A phone is a helper, not a plan.</strong>
+          <span class="web-only">This app only records and tracks you while it's open on screen,
+          so don't lock your phone or switch apps for long while recording.</span>
+          <span class="native-only">Recording carries on with your phone locked, but GPS uses
+          battery, so start with a full charge.</span> Tell someone where you're going and when you'll be back. Bring water, warm layers, a headlamp and a power bank. Turn back if the
           weather, the trail or the daylight isn't on your side. In an emergency, call 911.
         </div>
         <button class="btn btn-primary btn-wide ready-done" type="button">Got it</button>
