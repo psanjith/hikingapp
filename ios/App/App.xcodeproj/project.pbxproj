@@ -13,14 +13,50 @@
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
+		50688866FD2CD5B0970655C3 /* HikeWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BA838524E006F47567A8BE0 /* HikeWidgetBundle.swift */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5F157B9DC6048E899F47F67E /* HikeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A78D2E78B65C63EB8EA44F4A /* HikeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		654996FDB6993EDDF240F647 /* HikeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77B2AADE679C468FCB337F0B /* HikeActivityAttributes.swift */; };
+		66C466FB752FF3102B283D5D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F804B6BD5715B0B95E250E4 /* SwiftUI.framework */; };
+		7DF741746061D300D7080119 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B1DEA7A4D1FA38CDAB47AD3A /* WidgetKit.framework */; };
+		82E39F7261AC4EB91356E6DD /* LiveActivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD476B5DE5C8222896C38F69 /* LiveActivityPlugin.swift */; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		AA38AFBF371CE1400F682E30 /* HikeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA1FA5947F6321A5736734FF /* HikeLiveActivity.swift */; };
+		F194AD5E75EDF81680E6817B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D3ABBC55616460AA24C582E /* Foundation.framework */; };
+		F74141C1C437676036F81411 /* HikeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77B2AADE679C468FCB337F0B /* HikeActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		456ED151FD3C1ED636EEB730 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A9458B3724B337285AA8FD9C;
+			remoteInfo = HikeWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BFC9234517ADE83429C48DEE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5F157B9DC6048E899F47F67E /* HikeWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		0BA838524E006F47567A8BE0 /* HikeWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HikeWidgetBundle.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		3D3ABBC55616460AA24C582E /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		3F804B6BD5715B0B95E250E4 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -28,12 +64,28 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		6F3CF7D9F2B437532EA66F00 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		77B2AADE679C468FCB337F0B /* HikeActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HikeActivityAttributes.swift; sourceTree = "<group>"; };
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		A78D2E78B65C63EB8EA44F4A /* HikeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HikeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD476B5DE5C8222896C38F69 /* LiveActivityPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityPlugin.swift; sourceTree = "<group>"; };
+		B1DEA7A4D1FA38CDAB47AD3A /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		EA1FA5947F6321A5736734FF /* HikeLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HikeLiveActivity.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		2EFE974BA6F153D53E2D643F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F194AD5E75EDF81680E6817B /* Foundation.framework in Frameworks */,
+				7DF741746061D300D7080119 /* WidgetKit.framework in Frameworks */,
+				66C466FB752FF3102B283D5D /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -45,11 +97,43 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		09053D71C17D0F55607DD348 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				18D312529B941C040D96990F /* iOS */,
+				B1DEA7A4D1FA38CDAB47AD3A /* WidgetKit.framework */,
+				3F804B6BD5715B0B95E250E4 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		18D312529B941C040D96990F /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				3D3ABBC55616460AA24C582E /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		31B215DF95E01533E226BB62 /* HikeWidget */ = {
+			isa = PBXGroup;
+			children = (
+				0BA838524E006F47567A8BE0 /* HikeWidgetBundle.swift */,
+				EA1FA5947F6321A5736734FF /* HikeLiveActivity.swift */,
+				6F3CF7D9F2B437532EA66F00 /* Info.plist */,
+			);
+			name = HikeWidget;
+			path = HikeWidget;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				5138BF3896E56B613C48BC76 /* Shared */,
+				09053D71C17D0F55607DD348 /* Frameworks */,
+				31B215DF95E01533E226BB62 /* HikeWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -57,6 +141,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				A78D2E78B65C63EB8EA44F4A /* HikeWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,8 +159,18 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				AD476B5DE5C8222896C38F69 /* LiveActivityPlugin.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		5138BF3896E56B613C48BC76 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				77B2AADE679C468FCB337F0B /* HikeActivityAttributes.swift */,
+			);
+			name = Shared;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -88,10 +183,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				BFC9234517ADE83429C48DEE /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				9E8354FD1085F676122084F4 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -100,6 +197,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A9458B3724B337285AA8FD9C /* HikeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C0643B6E6A8D3C1EF2D30F0 /* Build configuration list for PBXNativeTarget "HikeWidget" */;
+			buildPhases = (
+				4FB2FDFB5F7511C861DD559A /* Sources */,
+				2EFE974BA6F153D53E2D643F /* Frameworks */,
+				B40A9060479CD4A3F373BB1C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HikeWidget;
+			productName = HikeWidget;
+			productReference = A78D2E78B65C63EB8EA44F4A /* HikeWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -134,6 +248,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				A9458B3724B337285AA8FD9C /* HikeWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -151,9 +266,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B40A9060479CD4A3F373BB1C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4FB2FDFB5F7511C861DD559A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				50688866FD2CD5B0970655C3 /* HikeWidgetBundle.swift in Sources */,
+				AA38AFBF371CE1400F682E30 /* HikeLiveActivity.swift in Sources */,
+				654996FDB6993EDDF240F647 /* HikeActivityAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -162,10 +294,21 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
+				82E39F7261AC4EB91356E6DD /* LiveActivityPlugin.swift in Sources */,
+				F74141C1C437676036F81411 /* HikeActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9E8354FD1085F676122084F4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HikeWidget;
+			target = A9458B3724B337285AA8FD9C /* HikeWidget */;
+			targetProxy = 456ED151FD3C1ED636EEB730 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -330,9 +473,69 @@
 			};
 			name = Release;
 		};
+		54AC82B7A47F88B870610A05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HikeWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.psanjith.hikingapp.HikeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		EFB2984DCEDDDC9C7C114494 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HikeWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.psanjith.hikingapp.HikeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0C0643B6E6A8D3C1EF2D30F0 /* Build configuration list for PBXNativeTarget "HikeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54AC82B7A47F88B870610A05 /* Release */,
+				EFB2984DCEDDDC9C7C114494 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

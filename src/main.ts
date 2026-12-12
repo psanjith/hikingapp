@@ -13,6 +13,7 @@ import {
 import { watchBattery } from './device/battery';
 import { Compass } from './device/compass';
 import { InstallPrompt, isInstalled, requestPersistentStorage } from './device/install';
+import { HikeLiveActivity } from './device/liveActivity';
 import { requestNotificationPermission } from './device/notifications';
 import { ScreenWakeLock } from './device/wakeLock';
 import { HikeHistory } from './history/hikeHistory';
@@ -256,7 +257,20 @@ const drawTrack = () => trackLayer.show(recorder.displayTrack(location.lastFix))
 recorder.subscribe(drawTrack);
 
 // Turnaround time: will you get back before dark?
-new DaylightCoach(recorder, routes, location, hikeBar, requireElement('daylight-banner'));
+// iPhone app: the hike on the lock screen and in the Dynamic Island.
+const liveActivity = new HikeLiveActivity(recorder);
+new DaylightCoach(
+  recorder,
+  routes,
+  location,
+  {
+    setDaylight(message, arc) {
+      hikeBar.setDaylight(message, arc);
+      liveActivity.setTurnaround(message);
+    },
+  },
+  requireElement('daylight-banner'),
+);
 // Every GPS reading, not just saved points, so the line keeps up with the blue dot.
 location.subscribe({ onFix: drawTrack });
 
