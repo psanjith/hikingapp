@@ -37,12 +37,18 @@ export class FakeLocation implements LocationSource {
 export class MemoryHikeStore implements HikeStore {
   hikes = new Map<string, Hike>();
   pointList: HikePoint[] = [];
+  /** Make the next N point saves fail, like iOS suspending the database in the background. */
+  failNextAppends = 0;
   async create(hike: Hike) {
     this.hikes.set(hike.id, structuredClone(hike));
   }
-  async appendPoint(hike: Hike, point: HikePoint) {
+  async appendPoints(hike: Hike, points: HikePoint[]) {
+    if (this.failNextAppends > 0) {
+      this.failNextAppends -= 1;
+      throw new Error('Connection to Indexed Database server lost');
+    }
     this.hikes.set(hike.id, structuredClone(hike));
-    this.pointList.push(structuredClone(point));
+    this.pointList.push(...structuredClone(points));
   }
   async update(hike: Hike) {
     this.hikes.set(hike.id, structuredClone(hike));

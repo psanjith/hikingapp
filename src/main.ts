@@ -379,7 +379,7 @@ let lastSaveErrorAt = 0;
 recorder.onSaveError(() => {
   if (Date.now() - lastSaveErrorAt < 60_000) return; // One warning a minute is enough.
   lastSaveErrorAt = Date.now();
-  showToast("Couldn't save the latest part of your hike. Your phone may be out of storage space.", {
+  showToast("Part of your hike hasn't saved yet. The app keeps trying; if this keeps happening, your phone may be out of storage space.", {
     durationMs: 10_000,
   });
 });

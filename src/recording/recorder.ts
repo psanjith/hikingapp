@@ -16,6 +16,11 @@ export type FilterStats = { kept: number } & Record<SkipReason, number>;
 
 const emptyStats = (): FilterStats => ({ kept: 0, inaccurate: 0, 'too-close': 0, 'out-of-order': 0 });
 
+/** Only tell the hiker about failed saves once points have been waiting this long (retries usually fix it). */
+const SAVE_WARNING_AFTER_MS = 60_000;
+/** When finishing, how many times to try saving points that are still waiting. */
+const FINAL_SAVE_ATTEMPTS = 3;
+
 type Listener = () => void;
 
 /**
@@ -44,6 +49,14 @@ export class Recorder {
   private stopListening: (() => void) | null = null;
   /** Saves run one after another, in the order points arrived. */
   private writes: Promise<void> = Promise.resolve();
+  /**
+   * Kept points not yet safely stored, oldest first. A save can fail (iOS
+   * briefly suspends the database while the app is in the background), so
+   * points wait here and go out with the next save instead of being lost.
+   */
+  private unsaved: HikePoint[] = [];
+  /** When saves started failing (our clock), or null while they're working. */
+  private failingSince: number | null = null;
   private readonly listeners = new Set<Listener>();
   private readonly errorListeners = new Set<(error: unknown) => void>();
 
@@ -141,7 +154,8 @@ export class Recorder {
     }
     hike.status = 'paused';
     this.hike = hike;
-    this.save(() => this.store.update({ ...hike }));
+    this.unsaved = [];
+    this.saveProgress();
     this.emit();
     return hike;
   }
@@ -170,6 +184,8 @@ export class Recorder {
     this.segmentHasPoints = false;
     this.lastKept = null;
     this.stats = emptyStats();
+    this.unsaved = [];
+    this.failingSince = null;
     this.listen();
     this.emit();
   }
@@ -181,7 +197,7 @@ export class Recorder {
     hike.activeSince = null;
     hike.status = 'paused';
     this.unlisten();
-    this.save(() => this.store.update({ ...hike }));
+    this.saveProgress();
     this.emit();
   }
 
@@ -192,7 +208,7 @@ export class Recorder {
     hike.activeSince = this.now();
     this.startNewSegment();
     this.listen();
-    this.save(() => this.store.update({ ...hike }));
+    this.saveProgress();
     this.emit();
   }
 
@@ -213,12 +229,13 @@ export class Recorder {
     hike.descentMeters = change?.descent ?? null;
     this.unlisten();
 
-    await this.writes; // Let any pending point saves land first.
+    await this.writes; // Let any queued saves land first.
     const keep = hike.pointCount >= 2;
-    if (keep) await this.store.update({ ...hike });
+    if (keep) await this.saveFinal(hike);
     else await this.store.remove(hike.id);
 
     this.hike = null;
+    this.unsaved = [];
     this.lines = [];
     this.altitudes = [];
     this.lastKept = null;
@@ -260,9 +277,8 @@ export class Recorder {
     // Our own clock, like activeSince, so crash recovery compares like with like.
     hike.lastPointAt = this.now();
 
-    // Snapshot now: the hike object keeps changing while the save is queued.
-    const snapshot = { ...hike };
-    this.save(() => this.store.appendPoint(snapshot, point));
+    this.unsaved.push(point);
+    this.saveProgress();
     this.emit();
   }
 
@@ -283,10 +299,48 @@ export class Recorder {
     this.stopListening = null;
   }
 
-  private save(write: () => Promise<void>): void {
-    this.writes = this.writes.then(write).catch((error: unknown) => {
-      for (const listener of this.errorListeners) listener(error);
+  /**
+   * Queues a save of the hike's summary together with every point not yet
+   * stored, in one transaction. If it fails, the points stay in `unsaved`
+   * and go out with the next save (the next GPS point, a few seconds later),
+   * so a brief failure loses nothing, and the stored summary never counts
+   * points that aren't stored.
+   *
+   * (Saving each point once and moving on lost about a fifth of a real
+   * hike's points on an iPhone with the screen locked.)
+   */
+  private saveProgress(): void {
+    this.writes = this.writes.then(async () => {
+      const hike = this.hike;
+      if (!hike) return;
+      // Taken when the save runs, so the summary and the points always match.
+      const batch = [...this.unsaved];
+      try {
+        await this.store.appendPoints({ ...hike }, batch);
+        this.unsaved.splice(0, batch.length);
+        this.failingSince = null;
+      } catch (error) {
+        this.failingSince ??= this.now();
+        if (this.now() - this.failingSince >= SAVE_WARNING_AFTER_MS) this.reportSaveError(error);
+      }
     });
+  }
+
+  /** Finishing: a last few tries for points still waiting, a moment apart. */
+  private async saveFinal(hike: Hike): Promise<void> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.store.appendPoints({ ...hike }, [...this.unsaved]);
+        return;
+      } catch (error) {
+        if (attempt >= FINAL_SAVE_ATTEMPTS) return this.reportSaveError(error);
+        await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+      }
+    }
+  }
+
+  private reportSaveError(error: unknown): void {
+    for (const listener of this.errorListeners) listener(error);
   }
 
   private emit(): void {

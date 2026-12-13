@@ -53,6 +53,12 @@ export function getDb(): Promise<IDBPDatabase<HikingDB>> {
         db.createObjectStore('points', { keyPath: ['hikeId', 'seq'] });
       }
     },
+    // The browser can cut the connection (iOS does, sometimes, while the app
+    // is in the background). Forget it, so the next call opens a fresh one
+    // instead of failing forever on a dead connection.
+    terminated() {
+      dbPromise = null;
+    },
   });
   return dbPromise;
 }

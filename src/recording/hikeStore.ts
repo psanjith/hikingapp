@@ -7,8 +7,12 @@ import type { Hike, HikePoint } from './types';
  */
 export interface HikeStore {
   create(hike: Hike): Promise<void>;
-  /** Saves one new point and the updated summary together: both or neither. */
-  appendPoint(hike: Hike, point: HikePoint): Promise<void>;
+  /**
+   * Saves new points and the updated summary together: all or nothing. The
+   * list may be empty (just the summary), or hold several points that are
+   * being retried after an earlier save failed.
+   */
+  appendPoints(hike: Hike, points: HikePoint[]): Promise<void>;
   update(hike: Hike): Promise<void>;
   /** A hike that was recording or paused when the app last closed, if any. */
   findUnfinished(): Promise<Hike | null>;
@@ -30,7 +34,7 @@ const pointRange = (hikeId: string) => IDBKeyRange.bound([hikeId, 0], [hikeId, I
  * Appending is then a tiny, constant-size write however long the hike gets,
  * and a crash or dead battery loses at most the point being written. (Storing
  * all points in one array would mean rewriting the whole hike every few
- * seconds.) The point and the hike's running totals are written in one
+ * seconds.) Points and the hike's running totals are written in one
  * transaction, so they can never disagree after a crash.
  */
 export function createIndexedDbHikeStore(): HikeStore {
@@ -39,9 +43,10 @@ export function createIndexedDbHikeStore(): HikeStore {
       await (await getDb()).put('hikes', hike);
     },
 
-    async appendPoint(hike, point) {
+    async appendPoints(hike, points) {
       const tx = (await getDb()).transaction(['hikes', 'points'], 'readwrite');
-      await Promise.all([tx.objectStore('points').put(point), tx.objectStore('hikes').put(hike), tx.done]);
+      const pointStore = tx.objectStore('points');
+      await Promise.all([...points.map((p) => pointStore.put(p)), tx.objectStore('hikes').put(hike), tx.done]);
     },
 
     async update(hike) {

@@ -122,6 +122,62 @@ describe('Recorder', () => {
     expect(await store.findUnfinished()).toBeNull();
   });
 
+  // A real hike on an iPhone with the screen locked lost 35 of 159 points:
+  // some saves failed while iOS had the database suspended, and each point
+  // was only ever tried once.
+  it('keeps points whose save failed and saves them with the next one', async () => {
+    await recorder.start('Test hike');
+    store.failNextAppends = 2;
+    for (let i = 0; i < 6; i++) {
+      gps.emit(i * 20, i * 15);
+      await flush();
+    }
+    const saved = await store.points(recorder.current!.id);
+    expect(saved.map((p) => p.seq)).toEqual([0, 1, 2, 3, 4, 5]); // None missing.
+    expect([...store.hikes.values()][0].pointCount).toBe(6); // Summary matches what's stored.
+  });
+
+  it('never stores a summary that counts points it has not stored', async () => {
+    await recorder.start('Test hike');
+    store.failNextAppends = 3;
+    for (let i = 0; i < 3; i++) {
+      gps.emit(i * 20, i * 15);
+      await flush();
+    }
+    // Every save so far failed, so the stored hike still says 0 points, not 3.
+    expect([...store.hikes.values()][0].pointCount).toBe(0);
+    expect(store.pointList).toHaveLength(0);
+  });
+
+  it('saves points still waiting when the hike is finished', async () => {
+    await recorder.start('Test hike');
+    store.failNextAppends = 3; // Every save during the hike fails...
+    for (let i = 0; i < 3; i++) {
+      gps.emit(i * 20, i * 15);
+      await flush();
+    }
+    const hike = await recorder.finish(); // ...and finishing tries again.
+    expect(store.pointList.map((p) => p.seq)).toEqual([0, 1, 2]);
+    expect(store.hikes.get(hike!.id)).toMatchObject({ status: 'finished', pointCount: 3 });
+  });
+
+  it('only warns about failed saves once they have kept failing for a minute', async () => {
+    const errors: unknown[] = [];
+    recorder.onSaveError((error) => errors.push(error));
+    await recorder.start('Test hike');
+    store.failNextAppends = 100;
+    gps.emit(0, 0);
+    await flush();
+    clock += 30_000;
+    gps.emit(20, 30);
+    await flush();
+    expect(errors).toHaveLength(0); // A brief hiccup: retried quietly.
+    clock += 31_000;
+    gps.emit(40, 61);
+    await flush();
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
   it('discards a "hike" with nothing recorded', async () => {
     await recorder.start('Oops');
     gps.emit(0, 0);
